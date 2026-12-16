@@ -10,6 +10,14 @@ A 2D robot motion simulator built from scratch using Python and NumPy to explore
 - Speed control
 - Target arrival detection
 - Trajectory recording
+- Trajectory visualization with Matplotlib
+- Starting and ending position markers
+- Speed input validation
+- Trajectory image export
+
+## Simulation Example
+
+![Robot Trajectory](trajectory.png)
 
 ## Technologies
 
