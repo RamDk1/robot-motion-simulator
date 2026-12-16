@@ -1,0 +1,35 @@
+# Robot Motion Simulator
+
+A 2D robot motion simulator built from scratch using Python and NumPy to explore the mathematical foundations of autonomous robot navigation.
+
+## Current Features
+
+- 2D vector-based movement
+- Euclidean distance calculation
+- Direction vector normalization
+- Speed control
+- Target arrival detection
+- Trajectory recording
+
+## Technologies
+
+- Python
+- NumPy
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python main.py
+```
+
+## Future Improvements
+
+- Trajectory visualization with Matplotlib
+- Waypoint navigation
+- Obstacle detection
+- Path planning
+
+## Status
+
+Version 0.1 — In development.
