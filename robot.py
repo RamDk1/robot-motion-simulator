@@ -39,4 +39,6 @@ class Robot:
 
     def mission_completed(self):
         return (self.current_waypoint == len(self.waypoints)-1 and self.has_arrived())
+
+    
     

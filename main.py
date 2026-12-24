@@ -2,6 +2,15 @@ from robot import Robot
 import numpy as np
 import matplotlib.pyplot as plt
 
+def calculate_total_distance(trajectory):
+    total_distance = 0
+    
+    for i in range(len(trajectory)-1):
+        displacement = trajectory[i+1] - trajectory[i]
+        total_distance += np.linalg.norm(displacement)
+
+    return total_distance
+
 robot = Robot(
     [2, 3],
     [[8, 3], [8, 5], [2, 5], [2, 7], [8, 7]],
@@ -42,7 +51,10 @@ fig.savefig("trajectory.png", dpi=300, bbox_inches="tight")
 
 plt.show()
 
+total_distance = calculate_total_distance(array_trajectory)
+
+print(f"Total distance: {total_distance:.2f}")
 print("="*40)
-print(array_trajectory) 
+#print(array_trajectory) 
 print("Target Reached!")
 print("Shape: ", array_trajectory.shape)
