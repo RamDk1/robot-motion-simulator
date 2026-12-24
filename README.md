@@ -23,6 +23,7 @@ A 2D robot motion simulator built from scratch using Python and NumPy to explore
 
 - Python
 - NumPy
+- Matplotlib
 
 ## Run
 

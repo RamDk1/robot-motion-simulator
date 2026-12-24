@@ -2,12 +2,18 @@ from robot import Robot
 import numpy as np
 import matplotlib.pyplot as plt
 
-robot = Robot([2,3],[1,10],0)
+robot = Robot(
+    [2, 3],
+    [[8, 3], [8, 5], [2, 5], [2, 7], [8, 7]],
+    1
+)
 
 trajectory = [robot.position.copy()]
 
-while not robot.has_arrived():
+while not robot.mission_completed():
     robot.move()
+    if robot.has_arrived():
+        robot.next_waypoint()
     trajectory.append(robot.position.copy())
     print(robot.position)
 
@@ -36,6 +42,7 @@ fig.savefig("trajectory.png", dpi=300, bbox_inches="tight")
 
 plt.show()
 
+print("="*40)
 print(array_trajectory) 
 print("Target Reached!")
 print("Shape: ", array_trajectory.shape)
