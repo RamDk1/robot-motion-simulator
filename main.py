@@ -21,78 +21,106 @@ def calculate_error_tracking(position, start, end):
     error = np.linalg.norm(position - p)
     return error
 
+def run_simulation(noise_std=0.2, seed=None):
 
-robot = Robot(
+    robot = Robot(
     [2, 3],
     [[8, 3], [8, 5], [2, 5], [2, 7], [8, 7]],
-    1
-)
+    1,
+    noise_std=noise_std,
+    arrival_tolerance=0.2,
+    seed=seed
+    )
 
-trajectory = [robot.position.copy()]
+    trajectory = [robot.position.copy()]
 
-initial_position = robot.position.copy()
-tracking_errors = []
+    initial_position = robot.position.copy()
+    tracking_errors = []
 
-while not robot.mission_completed():
-    if robot.current_waypoint == 0:
-        start = initial_position
-    else:
-        start = robot.waypoints[robot.current_waypoint - 1]
+    max_steps = 1000
+    steps = 0
 
-    end = robot.target
+    while not robot.mission_completed() and steps < max_steps:
+        if robot.current_waypoint == 0:
+            start = initial_position
+        else:
+            start = robot.waypoints[robot.current_waypoint - 1]
 
-    robot.move()
+        end = robot.target
 
-    error = calculate_error_tracking(robot.position, start, end)
-    tracking_errors.append(error)
+        robot.move()
+        steps += 1
 
-    if robot.has_arrived():
-        robot.next_waypoint()
-    trajectory.append(robot.position.copy())
-    print(robot.position)
+        error = calculate_error_tracking(robot.position, start, end)
+        tracking_errors.append(error)
 
-array_trajectory = np.array(trajectory)
+        if robot.has_arrived():
+            robot.next_waypoint()
+        trajectory.append(robot.position.copy())
 
-x = array_trajectory[:,0]
-y = array_trajectory[:,1]
+    array_trajectory = np.array(trajectory)
+    planned_trajectory = np.vstack((initial_position, robot.waypoints))
+    total_distance = calculate_total_distance(array_trajectory)
+    errors = np.array(tracking_errors)
+    mean_error = np.mean(errors)
+    max_error = np.max(errors)
+    rmse = np.sqrt(np.mean(errors**2))
 
-fig, ax = plt.subplots()
+    mission_completed = robot.mission_completed()
 
-ax.set_title("Robot motion simulator")
-ax.set_xlabel('x label') 
-ax.set_ylabel('y label') 
-ax.grid(True)
+    results = {
+        "actual_trajectory": array_trajectory,
+        "planned_trajectory": planned_trajectory,
+        "tracking_errors": errors,
+        "mean_error": mean_error,
+        "max_error": max_error,
+        "rmse": rmse,
+        "total_distance": total_distance,
+        "total_steps": steps,
+        "mission_completed": mission_completed
+    }
 
-ax.plot(x,y, marker="o", label="Trajectory")
-ax.scatter(x[-1], y[-1],color="red",s=45, label="Ending Postion")
-ax.scatter(x[0],y[0],color="green",s=45, label="Starting Position")
+    return results
 
-ax.legend()
-ax.set_xlim(0, 12)
-ax.set_ylim(0, 12)
-ax.set_aspect("equal")
+if __name__ == "__main__":
 
-fig.savefig("trajectory.png", dpi=300, bbox_inches="tight")
+    results = run_simulation(noise_std=0.2, seed=42)
 
-plt.show()
+    array_trajectory = results["actual_trajectory"]
+    planned_trajectory = results["planned_trajectory"]
 
-total_distance = calculate_total_distance(array_trajectory)
+    x = array_trajectory[:,0]
+    y = array_trajectory[:,1]
 
-errors = np.array(tracking_errors)
+    x_plan = planned_trajectory[:,0]
+    y_plan = planned_trajectory[:,1]
 
-mean_error = np.mean(errors)
-max_error = np.max(errors)
-rmse = np.sqrt(np.mean(errors**2))
+    fig, ax = plt.subplots()
 
-print("="*40)
-print(f"Mean tracking error: {mean_error:.4f}")
-print(f"Maximum tracking error: {max_error:.4f}")
-print(f"RMSE: {rmse:.4f}")
+    ax.set_title("Robot Trajectory Tracking")
+    ax.set_xlabel("X position")
+    ax.set_ylabel("Y position") 
+    ax.grid(True)
 
-print("Tracking errors: ", tracking_errors)
+    ax.plot(x_plan,y_plan, marker="o", label="Planned trajectory", zorder=2, linestyle="--")
+    ax.plot(x,y, marker="o", label="Actual trajectory", zorder=2)
+    ax.scatter(x[-1], y[-1],color="red",s=45, label="Ending Postion", zorder=3)
+    ax.scatter(x[0],y[0],color="green",s=45, label="Starting Position", zorder=3)
 
-print(f"Total distance: {total_distance:.2f}")
+    ax.legend()
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 12)
+    ax.set_aspect("equal")
 
-#print(array_trajectory) 
-print("Target Reached!")
-print("Shape: ", array_trajectory.shape)
+    fig.savefig("trajectory.png", dpi=300, bbox_inches="tight")
+
+    plt.show()
+
+    print("="*40)
+    print(f"Total steps: {results['total_steps']}")
+    print(f"Mission completed: {results['mission_completed']}")
+    print(f"Mean tracking error: {results['mean_error']:.4f}")
+    print(f"Maximum tracking error: {results['max_error']:.4f}")
+    print(f"RMSE: {results['rmse']:.4f}")
+    print(f"Total distance: {results['total_distance']:.2f}")
+    print("="*40)
