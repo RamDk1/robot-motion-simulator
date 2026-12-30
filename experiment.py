@@ -150,7 +150,7 @@ ax3.set_xlabel("Noise Standard Deviation")
 ax3.set_ylabel("Mean Navigation Steps")
 ax3.grid(True)
 ax3.legend()
-fig2.savefig("noise_vs_steps.png", dpi=300, bbox_inches="tight")
+fig3.savefig("noise_vs_steps.png", dpi=300, bbox_inches="tight")
 
 plt.show()
 

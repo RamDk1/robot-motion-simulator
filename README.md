@@ -4,9 +4,6 @@ A 2D robot motion simulator built from scratch using Python, NumPy, and SciPy to
 
 This project serves as an experimental baseline for future work in autonomous navigation, robotics, and artificial intelligence for planetary exploration.
 
-## Research Question
-
-How does motion uncertainty affect the tracking accuracy and navigation efficiency of an autonomous robot?
 
 ## Current Features
 
